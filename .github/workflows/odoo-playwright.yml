@@ -1,4 +1,5 @@
-﻿name: Odoo Playwright QA
+﻿
+name: Odoo Playwright QA
 
 on:
   push:
@@ -100,7 +101,8 @@ jobs:
         run: |
           mkdir -p screenshots
           pytest -v tests/test_dashboard.py
-          - name: Show Odoo logs
+
+      - name: Show Odoo logs
         if: always()
         run: docker logs odoo --tail 300
 
