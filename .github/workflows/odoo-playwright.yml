@@ -99,11 +99,20 @@ jobs:
         env:
           ODOO_PASSWORD: ${{ secrets.ODOO_PASSWORD }}
         run: |
-          mkdir -p screenshots
-          pytest -v 
+          mkdir -p screenshots reports
+          pytest -v --html=reports/report.html --self-contained-html
+
       - name: Show Odoo logs
         if: always()
         run: docker logs odoo --tail 300
+
+      - name: Upload HTML Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: odoo-html-test-report
+          path: reports/
+          if-no-files-found: ignore
 
       - name: Upload screenshots
         if: always()
