@@ -56,7 +56,7 @@ jobs:
         env:
           ODOO_PASSWORD: ${{ secrets.ODOO_PASSWORD }}
         run: |
-          printf "import os\nuser = env['res.users'].search([('login', '=', 'admin')], limit=1)\nassert user, 'Admin user not found'\nuser.write({'login': 'hello123@gmail.com', 'password': os.environ['ODOO_PASSWORD']})\n" | docker run --rm -i \
+          printf "import os\npassword = os.environ.get('ODOO_PASSWORD', '')\nassert password, 'ODOO_PASSWORD secret is empty'\nassert password == password.strip(), 'Password secret has extra spaces'\nuser = env['res.users'].search([('login', '=', 'admin')], limit=1)\nassert user, 'Admin user not found'\nuser.write({'login': 'hello123@gmail.com', 'password': password})\nenv.cr.commit()\ncheck = env['res.users'].search([('login', '=', 'hello123@gmail.com')], limit=1)\nassert check and check.active, 'Test user was not configured correctly'\nprint('Test user configured successfully')\nprint('Login:', check.login)\nprint('Active:', check.active)\nprint('Internal user:', check.has_group('base.group_user'))\nprint('Password length:', len(password))\n" | docker run --rm -i \
             --network odoo-qa \
             -e HOST=db \
             -e USER=odoo \
@@ -85,7 +85,7 @@ jobs:
             sleep 5
           done
 
-          curl -f "http://localhost:8069/web/login?db=odoo_data"
+          curl -f "http://localhost:8069/web/login?db=odoo_data" > /dev/null
 
       - name: Install Python dependencies
         run: |
