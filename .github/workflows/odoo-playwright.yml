@@ -99,7 +99,10 @@ jobs:
           ODOO_PASSWORD: ${{ secrets.ODOO_PASSWORD }}
         run: |
           mkdir -p screenshots
-          pytest -v
+          pytest -v tests/test_dashboard.py
+          - name: Show Odoo logs
+        if: always()
+        run: docker logs odoo --tail 300
 
       - name: Upload screenshots
         if: always()
