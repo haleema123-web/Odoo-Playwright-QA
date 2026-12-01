@@ -1,0 +1,110 @@
+﻿name: Odoo Playwright QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  playwright-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Create Docker network
+        run: docker network create odoo-qa
+
+      - name: Start PostgreSQL
+        run: |
+          docker run -d \
+            --name db \
+            --network odoo-qa \
+            -e POSTGRES_USER=odoo \
+            -e POSTGRES_PASSWORD=odoo \
+            -e POSTGRES_DB=postgres \
+            postgres:17
+
+          for i in {1..30}; do
+            docker exec db pg_isready -U odoo && break
+            sleep 2
+          done
+
+      - name: Initialize Odoo database
+        run: |
+          docker run --rm \
+            --network odoo-qa \
+            -e HOST=db \
+            -e USER=odoo \
+            -e PASSWORD=odoo \
+            odoo:20.0 \
+            odoo --database=odoo_data \
+            --init=base,sale,stock \
+            --stop-after-init
+
+      - name: Configure test user
+        env:
+          ODOO_PASSWORD: ${{ secrets.ODOO_PASSWORD }}
+        run: |
+          printf "import os\nuser = env['res.users'].search([('login', '=', 'admin')], limit=1)\nassert user, 'Admin user not found'\nuser.write({'login': 'hello123@gmail.com', 'password': os.environ['ODOO_PASSWORD']})\n" | docker run --rm -i \
+            --network odoo-qa \
+            -e HOST=db \
+            -e USER=odoo \
+            -e PASSWORD=odoo \
+            -e ODOO_PASSWORD \
+            odoo:20.0 \
+            odoo shell -d odoo_data --no-http
+
+      - name: Start Odoo
+        run: |
+          docker run -d \
+            --name odoo \
+            --network odoo-qa \
+            -p 8069:8069 \
+            -e HOST=db \
+            -e USER=odoo \
+            -e PASSWORD=odoo \
+            odoo:20.0 \
+            -d odoo_data
+
+          for i in {1..60}; do
+            if curl -fsS "http://localhost:8069/web/login?db=odoo_data" > /dev/null; then
+              echo "Odoo is ready"
+              break
+            fi
+            sleep 5
+          done
+
+          curl -f "http://localhost:8069/web/login?db=odoo_data"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        env:
+          ODOO_PASSWORD: ${{ secrets.ODOO_PASSWORD }}
+        run: |
+          mkdir -p screenshots
+          pytest -v
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-screenshots
+          path: screenshots/
+          if-no-files-found: ignore
