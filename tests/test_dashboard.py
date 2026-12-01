@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 
 def test_dashboard_load():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         page.goto("http://localhost:8069/web/login?db=odoo_data")
@@ -25,4 +25,6 @@ def test_dashboard_load():
         assert page.url.rstrip("/").endswith("/odoo")
 
         browser.close()
+
+
 

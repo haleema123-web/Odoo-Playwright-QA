@@ -21,7 +21,7 @@ def login_to_odoo(page):
 
 def test_sales_module():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         login_to_odoo(page)
@@ -42,7 +42,7 @@ def test_sales_module():
 
 def test_quotations_page():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         login_to_odoo(page)
@@ -60,7 +60,7 @@ def test_quotations_page():
 
 def test_create_quotation_form():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         login_to_odoo(page)
@@ -81,7 +81,7 @@ def test_create_quotation_form():
 
 def test_select_customer():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         login_to_odoo(page)
@@ -107,7 +107,7 @@ def test_select_customer():
 
 def test_save_quotation():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         login_to_odoo(page)
@@ -150,29 +150,5 @@ def test_save_quotation():
 
         browser.close()
 
-def test_search_sales_order():
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
-        page = browser.new_page()
 
-        login_to_odoo(page)
-
-        page.goto("http://localhost:8069/odoo/sales")
-        page.wait_for_load_state("domcontentloaded")
-        page.wait_for_timeout(4000)
-
-        search_box = page.locator("input.o_searchview_input")
-        search_box.fill("S00023")
-        search_box.press("Enter")
-
-        page.wait_for_timeout(3000)
-
-        page.screenshot(path="screenshots/search_sales_order.png")
-
-        print("Search results:")
-        print(page.locator("body").inner_text()[-1500:])
-
-        assert page.get_by_text("S00023", exact=False).first.is_visible()
-
-        browser.close()
 

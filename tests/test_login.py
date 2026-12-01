@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 import os
 def test_invalid_password():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         page.goto("http://localhost:8069/web/login?db=odoo_data")
@@ -24,7 +24,7 @@ def test_invalid_password():
 
 def test_empty_login_fields():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         page.goto("http://localhost:8069/web/login?db=odoo_data")
@@ -43,7 +43,7 @@ def test_empty_login_fields():
 
 def test_invalid_email_format():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         page.goto("http://localhost:8069/web/login?db=odoo_data")
@@ -62,5 +62,7 @@ def test_invalid_email_format():
         assert "/web/login" in page.url
 
         browser.close()
+
+
 
 

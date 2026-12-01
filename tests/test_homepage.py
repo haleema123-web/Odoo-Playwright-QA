@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 import os
 def test_odoo_login_page():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         page.goto(
@@ -30,7 +30,7 @@ def test_odoo_login_page():
 
 def test_invalid_password():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         page.goto("http://localhost:8069/web/login?db=odoo_data")
@@ -50,3 +50,5 @@ def test_invalid_password():
         assert page.locator(".alert-danger").is_visible()
 
         browser.close()
+
+

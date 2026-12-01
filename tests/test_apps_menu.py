@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 import os
 def test_sales_module():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         page.goto("http://localhost:8069/web/login?db=odoo_data")
@@ -35,7 +35,7 @@ def test_sales_module():
 
 def test_create_quotation_form():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         page.goto("http://localhost:8069/web/login?db=odoo_data")
@@ -69,7 +69,7 @@ def test_create_quotation_form():
 
 def test_select_customer():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         page.goto("http://localhost:8069/web/login?db=odoo_data")
@@ -106,5 +106,7 @@ def test_select_customer():
         assert customer.is_visible()
 
         browser.close()
+
+
 
 
