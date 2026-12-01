@@ -1,10 +1,5 @@
 from playwright.sync_api import sync_playwright
 import os
-def test_valid_login():
-  
-    pass
-
-
 def test_invalid_password():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=False)
@@ -67,4 +62,5 @@ def test_invalid_email_format():
         assert "/web/login" in page.url
 
         browser.close()
+
 
